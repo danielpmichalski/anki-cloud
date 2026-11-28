@@ -94,8 +94,9 @@ jobs:
           file: Dockerfile.sync
           push: false
           tags: sync-platform-cloud:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Same scope as release.yml so a tag build can reuse this run's layers
+          cache-from: type=gha,scope=sync
+          cache-to: type=gha,mode=max,scope=sync
 
   docker-compose-smoke:
     name: Docker Compose smoke test
