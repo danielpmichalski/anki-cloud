@@ -77,7 +77,7 @@ dependencies = [
 [[package]]
 name = "anki"
 version = "0.0.0"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "ammonia",
  "anki_i18n",
@@ -163,7 +163,7 @@ dependencies = [
 [[package]]
 name = "anki_i18n"
 version = "0.0.0"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "anki_io",
  "anyhow",
@@ -184,7 +184,7 @@ dependencies = [
 [[package]]
 name = "anki_io"
 version = "0.0.0"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "camino",
  "rand 0.9.4",
@@ -195,7 +195,7 @@ dependencies = [
 [[package]]
 name = "anki_proto"
 version = "0.0.0"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "anki_io",
  "anki_proto_gen",
@@ -214,7 +214,7 @@ dependencies = [
 [[package]]
 name = "anki_proto_gen"
 version = "0.0.0"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "anki_io",
  "anyhow",
@@ -3115,7 +3115,7 @@ dependencies = [
 [[package]]
 name = "sync-platform-api"
 version = "26.9.4"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "anyhow",
 ]
@@ -3147,7 +3147,7 @@ dependencies = [
 [[package]]
 name = "sync-storage-backends"
 version = "26.9.4"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "anyhow",
  "bytes",
@@ -3162,7 +3162,7 @@ dependencies = [
 [[package]]
 name = "sync-storage-server"
 version = "26.9.4"
-source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r8#d40c60524ab28174de2db098df1bbda48b13488c"
+source = "git+https://github.com/danielpmichalski/anki-cloud-sync?tag=v26.09.4-r9#9f9d204d456704e5f883b861e8a6d1079bdcc00c"
 dependencies = [
  "anki",
  "anyhow",
