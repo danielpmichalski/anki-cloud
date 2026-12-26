@@ -415,6 +415,7 @@ not implemented yet.
 | `search_notes`      | Search notes by query (Anki search syntax) |
 | `update_note`       | Edit an existing note                      |
 | `delete_note`       | Delete a note                              |
+| `add_media_from_url` | Store a media file from a public URL (other media tools: `docs/mcp-integration.md`) |
 
 ---
 

@@ -11,7 +11,7 @@
     },
     "api": {
       "name": "@anki-cloud/api",
-      "version": "0.1.0",
+      "version": "2.1.0",
       "dependencies": {
         "@anki-cloud/db": "workspace:*",
         "@hono/zod-openapi": "^0.19.6",
@@ -19,6 +19,7 @@
         "better-auth": "^1.0.0",
         "drizzle-orm": "^0.43.1",
         "hono": "^4.7.7",
+        "ipaddr.js": "^2.5.0",
         "zod": "^3.24.2",
       },
       "devDependencies": {
@@ -28,7 +29,7 @@
     },
     "db": {
       "name": "@anki-cloud/db",
-      "version": "0.1.0",
+      "version": "2.1.0",
       "dependencies": {
         "drizzle-orm": "^0.43.1",
       },
@@ -40,7 +41,7 @@
     },
     "mcp": {
       "name": "@anki-cloud/mcp",
-      "version": "0.1.0",
+      "version": "2.1.0",
       "dependencies": {
         "@modelcontextprotocol/sdk": "1.10.2",
         "zod": "^3.24.2",
@@ -368,7 +369,7 @@
 
     "ini": ["ini@4.1.1", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/ini/-/ini-4.1.1.tgz", {}, "sha512-QQnnxNyfvmHFIsj7gkPcYymR8Jdw/o7mp5ZFihxn6h8Ci6fh3Dx4E1gPjpQEpIuPo9XVNY/ZUwh4BPMjGyL01g=="],
 
-    "ipaddr.js": ["ipaddr.js@1.9.1", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/ipaddr.js/-/ipaddr.js-1.9.1.tgz", {}, "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g=="],
+    "ipaddr.js": ["ipaddr.js@2.5.0", "", {}, "sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w=="],
 
     "is-arrayish": ["is-arrayish@0.2.1", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/is-arrayish/-/is-arrayish-0.2.1.tgz", {}, "sha512-zz06S8t0ozoDXMG+ube26zeCTNXcKIPJZJi8hBrF4idCLms4CG9QtK7qBl1boi5ODzFpjswb5JPmHCbMpjaYzg=="],
 
@@ -577,6 +578,8 @@
     "better-auth/zod": ["zod@4.3.6", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/zod/-/zod-4.3.6.tgz", {}, "sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg=="],
 
     "import-fresh/resolve-from": ["resolve-from@4.0.0", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/resolve-from/-/resolve-from-4.0.0.tgz", {}, "sha512-pb/MYmXstAkysRFx8piNI1tGFNQIFA3vkE3Gq4EuA1dF6gHp/+vgZqsCGJapvy8N3Q+4o7FwvquPJcnZ7RYy4g=="],
+
+    "proxy-addr/ipaddr.js": ["ipaddr.js@1.9.1", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/ipaddr.js/-/ipaddr.js-1.9.1.tgz", {}, "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g=="],
 
     "tsx/esbuild": ["esbuild@0.27.7", "https://cplace.jfrog.io/artifactory/api/npm/cplace-npm/esbuild/-/esbuild-0.27.7.tgz", { "optionalDependencies": { "@esbuild/aix-ppc64": "0.27.7", "@esbuild/android-arm": "0.27.7", "@esbuild/android-arm64": "0.27.7", "@esbuild/android-x64": "0.27.7", "@esbuild/darwin-arm64": "0.27.7", "@esbuild/darwin-x64": "0.27.7", "@esbuild/freebsd-arm64": "0.27.7", "@esbuild/freebsd-x64": "0.27.7", "@esbuild/linux-arm": "0.27.7", "@esbuild/linux-arm64": "0.27.7", "@esbuild/linux-ia32": "0.27.7", "@esbuild/linux-loong64": "0.27.7", "@esbuild/linux-mips64el": "0.27.7", "@esbuild/linux-ppc64": "0.27.7", "@esbuild/linux-riscv64": "0.27.7", "@esbuild/linux-s390x": "0.27.7", "@esbuild/linux-x64": "0.27.7", "@esbuild/netbsd-arm64": "0.27.7", "@esbuild/netbsd-x64": "0.27.7", "@esbuild/openbsd-arm64": "0.27.7", "@esbuild/openbsd-x64": "0.27.7", "@esbuild/openharmony-arm64": "0.27.7", "@esbuild/sunos-x64": "0.27.7", "@esbuild/win32-arm64": "0.27.7", "@esbuild/win32-ia32": "0.27.7", "@esbuild/win32-x64": "0.27.7" }, "bin": { "esbuild": "bin/esbuild" } }, "sha512-IxpibTjyVnmrIQo5aqNpCgoACA/dTKLTlhMHihVHhdkxKyPO1uBBthumT0rdHmcsk9uMonIWS0m4FljWzILh3w=="],
 

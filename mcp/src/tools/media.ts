@@ -15,7 +15,8 @@ export function registerMediaTools(server: McpServer): void {
   server.tool(
     "request_media_upload",
     "Get a one-time link where the USER can upload an image or audio file from their device (single use, valid for 5 minutes; treat it as a secret). " +
-      "Use this for png, jpg, gif, webp and audio: you cannot send binary data through MCP. " +
+      "Use this for png, jpg, gif, webp and audio files on the user's device: you cannot send binary data through MCP. " +
+      "For a file that is already on the web, use add_media_from_url instead. " +
       "Give the link to the user and ask them to tell you when they are done, then call list_media to find the stored name. " +
       "Reference the file in a note field with the html snippet (e.g. <img src=\"cat.png\"> or [sound:clip.mp3]). " +
       LIMITS,
@@ -28,13 +29,27 @@ export function registerMediaTools(server: McpServer): void {
     "Store an SVG image you write yourself (diagrams, charts, shapes) in the user's collection. " +
       "Scripts and external references are stripped. Returns the stored name, which may differ from the one you asked for " +
       "(use the returned name and html snippet in note fields, e.g. <img src=\"diagram.svg\">). " +
-      "Other file types cannot be sent this way: use request_media_upload. " +
+      "Other file types cannot be sent this way: use add_media_from_url for a file on the web, or request_media_upload. " +
       LIMITS,
     {
       name: z.string().describe("File name ending in .svg"),
       content: z.string().describe("The SVG markup"),
     },
     async ({ name, content }) => text(await api.addSvgMedia(name, content))
+  );
+
+  server.tool(
+    "add_media_from_url",
+    "Store an image or audio file from a public web URL in the user's collection; the server downloads it. " +
+      "Returns the stored name, which may differ from the one you asked for " +
+      "(use the returned name and html snippet in note fields). " +
+      "The URL must point at the file itself, not at a web page showing it. Private and internal addresses are refused. " +
+      LIMITS,
+    {
+      url: z.string().describe("Public http(s) URL of the file"),
+      name: z.string().optional().describe("Desired file name; derived from the URL if omitted"),
+    },
+    async ({ url, name }) => text(await api.addMediaFromUrl(url, name))
   );
 
   server.tool(

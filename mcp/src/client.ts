@@ -173,6 +173,9 @@ export const createMediaUploadLink = () =>
 export const addSvgMedia = (name: string, content: string) =>
   apiRequest<StoredMedia>("/v1/media/svg", { method: "POST", body: JSON.stringify({ name, content }) });
 
+export const addMediaFromUrl = (url: string, name?: string) =>
+  apiRequest<StoredMedia>("/v1/media/from-url", { method: "POST", body: JSON.stringify({ url, name }) });
+
 export const listMedia = (opts?: Pagination) =>
   apiRequest<{ files: { name: string; size: number }[]; nextCursor: string | null }>(
     `/v1/media${buildQs({ limit: opts?.limit, cursor: opts?.cursor })}`

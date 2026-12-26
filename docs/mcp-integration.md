@@ -396,6 +396,7 @@ file's bytes, not its name or `Content-Type`.
 |------|---------|
 | `request_media_upload` | Returns a one-time link where **you** upload an image or audio file from your device. Single use, valid for 5 minutes, treat it as a secret. |
 | `add_svg_media` | Stores an SVG the LLM writes itself (`name`, `content`). Scripts and external references are stripped. Returns the stored name, which may differ from the requested one. |
+| `add_media_from_url` | Downloads an image or audio file from a public `http(s)` URL and stores it (`url`, optional `name`). Private and internal addresses are refused. If that site asks to wait (`Retry-After`), the error says for how many seconds. |
 | `list_media` | Lists files with sizes (`limit` 1–1000, `cursor`). |
 | `get_media_info` | Detected type, size and, for raster images, width and height. Does not download the file. |
 | `get_media` | Fetches the file so the LLM can look at it: images as images, SVG as text, audio as audio. Downloads the whole file. |
@@ -403,10 +404,11 @@ file's bytes, not its name or `Content-Type`.
 
 ### Why uploads go through a link
 
-MCP tool calls carry text, so an LLM cannot send a PNG or an MP3 through them. The two ways in:
+MCP tool calls carry text, so an LLM cannot send a PNG or an MP3 through them. The three ways in:
 
 - **SVG:** the LLM writes the markup and calls `add_svg_media`. Nothing else to do.
-- **Everything else:** the LLM calls `request_media_upload` and gives you the link. Open it, choose the file,
+- **A file on the web:** the LLM calls `add_media_from_url` with the link to the file itself.
+- **A file on your device:** the LLM calls `request_media_upload` and gives you the link. Open it, choose the file,
   and tell the LLM when you are done. It then calls `list_media` to find the stored name and puts the
   snippet in a note field.
 
@@ -432,9 +434,12 @@ MCP tool calls carry text, so an LLM cannot send a PNG or an MP3 through them. T
 ### Limits of the LLM
 
 - It cannot hear audio. It can fetch and relay a clip, but you play it, and it grades from the card text only.
+- Downloads are limited to 10 MB, 15 seconds, 3 redirects and 300 per hour per user. The feature is off on
+  servers that reach the internet through an HTTP proxy.
 - A file is typed by its bytes: a text file renamed `.png` is rejected as an unsupported type.
 - Files over the size limits are rejected with a clear message. Over-limit SVGs need a simpler drawing, not an
   upload link.
 
-REST equivalents: `POST /v1/media` (multipart), `POST /v1/media/svg`, `POST /v1/media/upload-links`,
+REST equivalents: `POST /v1/media` (multipart), `POST /v1/media/svg`, `POST /v1/media/from-url`,
+`POST /v1/media/upload-links`,
 `GET /v1/media`, `GET /v1/media/{name}/metadata`, `GET /v1/media/{name}`, `DELETE /v1/media/{name}`.
