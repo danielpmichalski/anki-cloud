@@ -5,6 +5,7 @@ import { createMiddleware } from "hono/factory";
 import { authApiMiddleware } from "@/middleware/auth";
 import { sidecarFailure, storeMedia } from "@/lib/media-store";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { DownloadError, fetchRemoteMedia, type DownloadFailure } from "@/lib/remote-media";
 import { sidecar } from "@/lib/sidecar";
 import { createUploadToken } from "@/lib/upload-links";
 import type { Variables } from "@/types";
@@ -66,6 +67,18 @@ const SVG_MAX_BYTES = 200 * 1024;
 
 // Per user: upload links are cheap to mint, so keep a lid on it.
 const linkLimiter = createRateLimiter(30, 60 * 60 * 1000);
+
+// Per user: each import makes the server fetch something, so cap it.
+const importLimiter = createRateLimiter(300, 60 * 60 * 1000);
+
+const DOWNLOAD_STATUS: Record<DownloadFailure, number> = {
+  url_not_allowed: 400,
+  too_large: 413,
+  rate_limited: 429,
+  fetch_failed: 502,
+  unavailable: 503,
+  timeout: 504,
+};
 
 export const mediaRouter = new OpenAPIHono<MediaEnv>();
 
@@ -136,6 +149,54 @@ mediaRouter.openapi(
       return c.json({ error: "text too large (max 200 KB); use an upload link or multipart upload" }, 413 as never);
     }
     return await storeMedia(c, email, name, data) as never;
+  }
+);
+
+// POST /media/from-url
+mediaRouter.openapi(
+  createRoute({
+    method: "post",
+    path: "/media/from-url",
+    middleware: auth,
+    request: {
+      body: {
+        content: {
+          "application/json": {
+            schema: z.object({
+              url: z.string().min(1).max(2048).openapi({
+                description: "Public http(s) URL of the file. Private and internal addresses are refused.",
+                example: "https://example.com/images/cat.png",
+              }),
+              name: z.string().min(1).max(255).optional().openapi({
+                description: "Desired file name; by default taken from the response's Content-Disposition or the URL. A missing extension is added.",
+              }),
+            }),
+          },
+        },
+        required: true,
+      },
+    },
+    responses: {
+      ...storedResponses,
+      400: { content: { "application/json": { schema: ErrorSchema } }, description: "URL not allowed, or bad file (empty, invalid SVG)" },
+      429: { content: { "application/json": { schema: ErrorSchema } }, description: "Too many downloads requested, or the remote server asked to wait (see Retry-After)" },
+      502: { content: { "application/json": { schema: ErrorSchema } }, description: "Download or storage failed; the file was not stored" },
+      503: { content: { "application/json": { schema: ErrorSchema } }, description: "Downloading from URLs is not available on this server" },
+      504: { content: { "application/json": { schema: ErrorSchema } }, description: "Download timed out" },
+    },
+  }),
+  async (c) => {
+    const email = c.get("email");
+    const { url, name } = c.req.valid("json");
+    if (!importLimiter.allow(c.get("user").id)) return c.json({ error: "too many downloads, try again later" }, 429 as never);
+    try {
+      const file = await fetchRemoteMedia(url, name);
+      return await storeMedia(c, email, file.name, file.data) as never;
+    } catch (error) {
+      if (!(error instanceof DownloadError)) throw error;
+      if (error.retryAfterSeconds) c.header("Retry-After", String(error.retryAfterSeconds));
+      return c.json({ error: error.message }, DOWNLOAD_STATUS[error.reason] as never);
+    }
   }
 );
 
