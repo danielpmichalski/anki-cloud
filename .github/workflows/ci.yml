@@ -8,6 +8,27 @@ on:
   workflow_dispatch:
 
 jobs:
+  changes:
+    name: Detect sync changes
+    runs-on: ubuntu-latest
+    outputs:
+      sync: ${{ steps.filter.outputs.sync }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # On PRs HEAD is the merge commit, so HEAD^1 is the base branch
+          fetch-depth: 2
+      # The sync image takes minutes to build: on PRs, only when its inputs change
+      - id: filter
+        run: |
+          sync=true
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            pattern='^(sync-platform-cloud/|Dockerfile\.sync$|docker-compose\.yml$|\.dockerignore$|\.sync-server-version$|\.github/workflows/ci\.yml$)'
+            grep -qE "$pattern" <<< "$files" || sync=false
+          fi
+          echo "sync=$sync" | tee -a "$GITHUB_OUTPUT"
+
   typecheck:
     name: Typecheck
     runs-on: ubuntu-latest
@@ -83,6 +104,8 @@ jobs:
 
   build-sync-image:
     name: Build sync Docker image
+    needs: changes
+    if: needs.changes.outputs.sync == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
