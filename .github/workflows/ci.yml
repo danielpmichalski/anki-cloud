@@ -41,6 +41,8 @@ jobs:
       - run: cd api && bun run typecheck
       - run: cd api && bun test
       - run: cd db && bun run typecheck
+      - run: cd mcp && bun run typecheck
+      - run: cd mcp && bun test
 
   build-web:
     name: Build web

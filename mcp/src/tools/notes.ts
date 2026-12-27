@@ -1,15 +1,15 @@
 // Copyright 2026 Archont Soft Daniel Klimuntowski
 // Licensed under the Elastic License 2.0 — see LICENSE in the repository root.
 import { z } from "zod";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as api from "../client.js";
+import type { ToolRegistrar } from "./registrar.js";
 
 const NoteFieldsSchema = z.record(z.string()).describe(
   "Map of field name to value. The default Anki note type uses 'Front' and 'Back'. " +
     "Use search_notes to inspect existing notes and discover field names."
 );
 
-export function registerNoteTools(server: McpServer): void {
+export function registerNoteTools(server: ToolRegistrar): void {
   server.tool(
     "create_note",
     "Add a single flashcard to an Anki deck. " +

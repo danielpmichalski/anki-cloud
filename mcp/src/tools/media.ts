@@ -1,8 +1,8 @@
 // Copyright 2026 Archont Soft Daniel Klimuntowski
 // Licensed under the Elastic License 2.0 — see LICENSE in the repository root.
 import { z } from "zod";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as api from "../client.js";
+import type { ToolRegistrar } from "./registrar.js";
 
 const text = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 
@@ -11,7 +11,7 @@ const LIMITS =
   "Allowed types: png, jpg, gif, webp, svg, mp3, ogg, wav, m4a, 3gp, amr (detected from the bytes, not the name). " +
   "Size limits: images 5 MB, audio 10 MB, SVG 200 KB.";
 
-export function registerMediaTools(server: McpServer): void {
+export function registerMediaTools(server: ToolRegistrar): void {
   server.tool(
     "request_media_upload",
     "Get a one-time link where the USER can upload an image or audio file from their device (single use, valid for 5 minutes; treat it as a secret). " +
