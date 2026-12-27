@@ -17,6 +17,9 @@ Tools (from the anki-cloud MCP server): `list_decks`, `get_review_counts`, `get_
 2. **Never call `answer_card` until the user has confirmed a grade** (see "Confirm the grade").
 3. One card at a time. Keep every message short; no JSON, IDs or tool chatter in the chat.
 4. Fetch at most 5 cards per `get_due_cards` call. Never dump the queue.
+   The server accepts a `limit` of at most 20; anything higher is rejected, and the error can look
+   like an outage. Never ask for more than 20, even when skipping past cards you can't show
+   (known issue: https://github.com/danielpmichalski/anki-cloud/issues/155).
 
 ## Modes
 
@@ -105,6 +108,10 @@ written is better than a leaky test.
 
 Cloze cards (the question contains `[...]` or a blank): don't present a fill-in-the-blank.
 Turn the missing part into a direct question about it.
+
+Example sentences: never read out or reuse the card's own example sentence. Make up a new one
+that uses the word or term in the same sense, or ask without an example. The leak check
+applies to the new sentence too.
 
 Card state `new`: the user has never seen it. First show the card (question and answer) as a
 short lesson, then ask a paraphrased question about it, and grade that. For a new card with
@@ -236,9 +243,10 @@ If no interactive question tool is available (or the user ignores it and types),
 plain text: show `1 Again (10m) · 2 Hard (1d) · **3 Good (3d)** ← suggested · 4 Easy (7d)` and
 accept `1`-`4`, `y`/`ok`/`.` (accept the suggestion), `c`, `s`, `q`.
 
-Only after the user has chosen call `answer_card` with the confirmed rating, and say nothing
-more than the interval it returned (e.g. "Good → back in 3d"), then move straight to the
-next card.
+Only after the user has chosen, ask the next card's question first and then, in the same reply,
+call `answer_card` with the confirmed rating. Don't wait for its result and don't announce the
+interval. If saving fails, say so and retry. When the batch is used up, wait for `answer_card`
+to finish before fetching the next one.
 
 ## Continue and finish
 
