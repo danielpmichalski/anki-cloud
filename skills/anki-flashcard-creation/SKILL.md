@@ -65,8 +65,11 @@ Use the note types that exist in the user's collection.
 
 ## Publishing with Anki tools (e.g. Anki Cloud MCP)
 - List decks (`list_decks`), and ask which one if unclear. Create a deck only if the user wants a new one.
-- Search existing notes (`search_notes`) to find duplicates, note type ids and field names.
-- To use a note type, copy its `noteTypeId` and exact field names from an existing note. Without a `noteTypeId`, the server uses Basic, with the fields `Front` and `Back`. If no existing note has the type you need, say so and offer Basic; never guess an id or a field name, because content in an unknown field is lost.
+- Search existing notes (`search_notes`) to find duplicates.
+- Before you create anything, look up the note types the collection really has. No tool lists them, so read them from existing notes: search the target deck, then by type name (e.g. `note:Basic`, `note:Cloze`; names can be translated or custom). Each note shows its `noteTypeId` and exact field names.
+- Always send the `noteTypeId` and exactly those field names. Without a `noteTypeId` the server picks a type itself, and it may not be Basic. Text in a field the type doesn't have is lost without an error.
+- If you can't find a note of the type you need, or can't tell which type or field is right, stop and ask the user. They can add one note of that type in Anki and sync, so you can read it. Never guess.
+- After creating, read one of the new notes back with `search_notes` and check that its fields are filled.
 - For an image or sound, store the file first (`add_svg_media` for a diagram you write, `add_media_from_url` for a file on the web, `request_media_upload` for a file on the user's device), then put the returned html snippet in a field.
 - Create in bulk (`create_notes_bulk`), then report how many notes were created, where, and what was skipped.
 - When editing a note (`update_note`), send all fields and tags; an update may overwrite them.
