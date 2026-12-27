@@ -1,10 +1,10 @@
 // Copyright 2026 Archont Soft Daniel Klimuntowski
 // Licensed under the Elastic License 2.0 — see LICENSE in the repository root.
 import { z } from "zod";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as api from "../client.js";
+import type { ToolRegistrar } from "./registrar.js";
 
-export function registerDeckTools(server: McpServer): void {
+export function registerDeckTools(server: ToolRegistrar): void {
   server.tool(
     "list_decks",
     "List all Anki decks in the user's collection. Returns deck IDs and names. " +

@@ -1,10 +1,10 @@
 // Copyright 2026 Archont Soft Daniel Klimuntowski
 // Licensed under the Elastic License 2.0 — see LICENSE in the repository root.
 import { z } from "zod";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as api from "../client.js";
+import type { ToolRegistrar } from "./registrar.js";
 
-export function registerReviewTools(server: McpServer): void {
+export function registerReviewTools(server: ToolRegistrar): void {
   server.tool(
     "get_review_counts",
     "How many new, learning and review cards are due in a deck right now. " +

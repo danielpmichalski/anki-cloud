@@ -13,6 +13,8 @@ RUN bun install --frozen-lockfile
 # Copy source
 COPY mcp/src ./mcp/src
 COPY mcp/tsconfig.json ./mcp/
+# Inside mcp/, because hosted deployments copy only that folder out of this image
+COPY skills ./mcp/skills
 
 ARG VERSION=dev
 ENV APP_VERSION=$VERSION

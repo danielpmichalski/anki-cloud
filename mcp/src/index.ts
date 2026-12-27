@@ -6,7 +6,7 @@ import { createServer } from "./server.js";
 
 // MCP_TRANSPORT=http serves Streamable HTTP with a per-request bearer key; the default is stdio for local use.
 if (process.env["MCP_TRANSPORT"] === "http") {
-  startHttpServer(Number(process.env["MCP_PORT"] ?? 3001));
+  await startHttpServer(Number(process.env["MCP_PORT"] ?? 3001));
 } else {
   await createServer().connect(new StdioServerTransport());
 }
