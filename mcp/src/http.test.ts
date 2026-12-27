@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { readdirSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { loadSkills } from "./skills.js";
+import { loadSkills, TRIAL_SUFFIX } from "./skills.js";
 
 const PUBLIC_URL = "https://mcp.example.com";
 const MODERN = "2026-07-28";
@@ -110,6 +110,7 @@ describe("tools", () => {
 
 describe("skills on v2", () => {
   const folders = readdirSync(`${import.meta.dir}/../../skills`).filter((name) => !name.startsWith("."));
+  const served = folders.map((folder) => folder + TRIAL_SUFFIX).sort();
 
   test("every skill in the repo is valid", async () => {
     await loadSkills({ strict: true });
@@ -122,7 +123,8 @@ describe("skills on v2", () => {
     expect(capabilities.extensions).toHaveProperty(["io.modelcontextprotocol/skills"]);
 
     const { skills } = (await modern("skills/list")).result;
-    expect(skills.map((s: any) => s.uri).sort()).toEqual(folders.map((f) => `skill://${f}/SKILL.md`).sort());
+    expect(skills.map((s: any) => s.uri).sort()).toEqual(served.map((name) => `skill://${name}/SKILL.md`));
+    expect(skills.map((s: any) => s.frontmatter.name).sort()).toEqual(served);
     expect(skills.flatMap((s: any) => s.resources).filter((r: any) => r.uri.endsWith(".skill"))).toEqual([]);
   });
 
@@ -134,6 +136,7 @@ describe("skills on v2", () => {
         const [file] = (await modern("resources/read", { uri })).result.contents;
         const bytes = Buffer.from(file.text ?? file.blob, file.text === undefined ? "base64" : "utf8");
         expect(bytes.length).toBe(size);
+        if (uri === skill.uri) expect(file.text).toContain(`\nname: ${skill.frontmatter.name}\n`);
         expect(`sha256:${new Bun.CryptoHasher("sha256").update(bytes).digest("hex")}`).toBe(digest);
       }
     }

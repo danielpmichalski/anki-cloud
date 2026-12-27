@@ -87,7 +87,8 @@ can take up to a day to appear in Claude. On Team and Enterprise plans, the orga
 The skills are read from the repository when the server starts and are the same for every user. They only instruct the
 model to use this server's own tools; keep it that way when you add one. Packaged `.skill` files are not served.
 
-If you installed `anki-review` by hand, remove that copy when you switch to `/mcp/v2`, or you will have it twice.
+While `/mcp/v2` is on trial, its skills are served with an `-mcp-v2` suffix (`anki-review-mcp-v2`,
+`anki-flashcard-creation-mcp-v2`), so you can tell them apart from copies you installed by hand.
 
 ### OAuth 2.1 (Claude custom connectors)
 
@@ -399,6 +400,11 @@ With the `/mcp/v2` endpoint there is nothing to install (see [above](#mcpv2-skil
 For cards with media, the skill fetches the image, SVG or audio with `get_media` and shows it before it
 asks the question. It never names the file (names can give the answer away). It cannot hear audio: you
 play the clip yourself, and your answer is graded from the card's text.
+
+### Card creation skill
+
+`skills/anki-flashcard-creation/` turns a link, text, file or conversation into cards: it drafts them by the
+"20 rules of formulating knowledge", shows them all in a table, and publishes only after you approve.
 
 ---
 
