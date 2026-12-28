@@ -23,7 +23,7 @@ function v1ToolRegistrar(server: McpServer): ToolRegistrar {
   return { tool: tool as unknown as ToolRegistrar["tool"] };
 }
 
-/** MCP over SDK v2: protocol 2026-07-28 plus the older revisions, the same tools as v1, and the skills. */
+/** MCP over SDK v2: protocol 2026-07-28 plus the older revisions, the same tools as over stdio, and the skills. */
 export async function createV2Handler(): Promise<NodeMcpRequestHandler> {
   const skills = await loadSkills();
   const handler = createMcpHandler(
@@ -32,7 +32,7 @@ export async function createV2Handler(): Promise<NodeMcpRequestHandler> {
       registerTools(v1ToolRegistrar(server));
       return server;
     },
-    { onerror: (err) => console.error("mcp v2 request failed", err) }
+    { onerror: (err) => console.error("mcp request failed", err) }
   );
   return toNodeHandler(handler);
 }

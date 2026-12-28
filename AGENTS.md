@@ -250,10 +250,10 @@ never hand-edited. It is consumed here as Cargo git dependencies, built into a l
 │   └── src/ schema.ts, migrations/, migrate.ts, encrypt.ts (AES-256-GCM, byte-compatible with Rust)
 │
 ├── mcp/                       ← MCP server wrapping the REST API
-│   └── src/ index.ts, client.ts, tools/ (shared by both endpoints), http.ts (/mcp on SDK v1, /mcp/v2 on SDK v2),
-│            v2.ts, skills.ts (serves skills/ on /mcp/v2)
+│   └── src/ index.ts, client.ts, tools/ (shared by HTTP and stdio), server.ts (stdio, SDK v1), http.ts (/mcp),
+│            v2.ts (SDK v2, used by /mcp), skills.ts (serves skills/ on /mcp)
 │
-├── skills/                    ← Agent Skills; the only source for what /mcp/v2 serves
+├── skills/                    ← Agent Skills; the only source for what /mcp serves
 │
 ├── web/                       ← Account management UI (Vite + React; storage, sync password, API keys)
 │

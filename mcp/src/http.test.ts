@@ -1,10 +1,13 @@
 // Copyright 2026 Archont Soft Daniel Klimuntowski
 // Licensed under the Elastic License 2.0 — see LICENSE in the repository root.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { readdirSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { loadSkills, TRIAL_SUFFIX } from "./skills.js";
+import { loadSkills } from "./skills.js";
 
 const PUBLIC_URL = "https://mcp.example.com";
 const MODERN = "2026-07-28";
@@ -39,8 +42,8 @@ afterAll(() => {
   void api.stop(true);
 });
 
-function post(path: string, method: string, params: Record<string, unknown>, headers: Record<string, string>) {
-  return fetch(base + path, {
+function post(method: string, params: Record<string, unknown>, headers: Record<string, string>) {
+  return fetch(`${base}/mcp`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -58,8 +61,8 @@ async function rpc(res: Response): Promise<any> {
 }
 
 /** A request the way pre-2026 clients send it. */
-const legacy = async (path: string, method: string, params = {}) =>
-  rpc(await post(path, method, params, { "MCP-Protocol-Version": "2025-03-26" }));
+const legacy = async (method: string, params = {}) =>
+  rpc(await post(method, params, { "MCP-Protocol-Version": "2025-03-26" }));
 
 /** A request the way protocol 2026-07-28 clients send it. */
 async function modern(method: string, params: Record<string, unknown> = {}, headers: Record<string, string> = {}) {
@@ -70,7 +73,7 @@ async function modern(method: string, params: Record<string, unknown> = {}, head
   };
   const name = (params["name"] ?? params["uri"]) as string | undefined;
   return rpc(
-    await post("/mcp/v2", method, { ...params, _meta }, {
+    await post(method, { ...params, _meta }, {
       "MCP-Protocol-Version": MODERN,
       "Mcp-Method": method,
       ...(name ? { "Mcp-Name": name } : {}),
@@ -83,14 +86,21 @@ const withoutDialect = (tools: any[]) =>
   tools.map(({ name, description, inputSchema: { $schema: _, ...inputSchema } }) => ({ name, description, inputSchema }));
 
 describe("tools", () => {
-  test("v2 offers the same tools as v1, to old and new clients", async () => {
-    const v1 = withoutDialect((await legacy("/mcp", "tools/list")).result.tools);
-    expect(v1.length).toBeGreaterThan(0);
-    expect(withoutDialect((await legacy("/mcp/v2", "tools/list")).result.tools)).toEqual(v1);
-    expect(withoutDialect((await modern("tools/list")).result.tools)).toEqual(v1);
+  test("old and new clients get the same tools as over stdio", async () => {
+    // stdio still runs on SDK v1, which also served /mcp up to v2.8.
+    const { createServer } = await import("./server.js");
+    const client = new Client({ name: "test", version: "1" });
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await Promise.all([createServer().connect(serverSide), client.connect(clientSide)]);
+    const stdio = withoutDialect((await client.listTools()).tools);
+    await client.close();
+
+    expect(stdio.length).toBeGreaterThan(0);
+    expect(withoutDialect((await legacy("tools/list")).result.tools)).toEqual(stdio);
+    expect(withoutDialect((await modern("tools/list")).result.tools)).toEqual(stdio);
   });
 
-  test("v2 calls the REST API with the caller's own key", async () => {
+  test("calls the REST API with the caller's own key", async () => {
     const keys = ["ak_a", "ak_b", "ak_c"];
     const answers = await Promise.all(
       keys.map((key) =>
@@ -100,7 +110,7 @@ describe("tools", () => {
     expect(answers.map((a) => JSON.parse(a.result.content[0].text).name)).toEqual(keys.map((k) => `deck of ${k}`));
   });
 
-  test("v2 reports invalid arguments and REST API errors", async () => {
+  test("reports invalid arguments and REST API errors", async () => {
     const invalid = await modern("tools/call", { name: "get_due_cards", arguments: { deckId: "1", limit: 21 } });
     expect(JSON.stringify(invalid)).toContain("less than or equal to 20");
     const failed = await modern("tools/call", { name: "get_deck", arguments: { id: "missing" } });
@@ -108,9 +118,8 @@ describe("tools", () => {
   });
 });
 
-describe("skills on v2", () => {
-  const folders = readdirSync(`${import.meta.dir}/../../skills`).filter((name) => !name.startsWith("."));
-  const served = folders.map((folder) => folder + TRIAL_SUFFIX).sort();
+describe("skills", () => {
+  const served = readdirSync(`${import.meta.dir}/../../skills`).filter((name) => !name.startsWith(".")).sort();
 
   test("every skill in the repo is valid", async () => {
     await loadSkills({ strict: true });
@@ -143,30 +152,47 @@ describe("skills on v2", () => {
   });
 });
 
-describe("endpoints", () => {
-  test("clients that still use initialize work on v2", async () => {
-    for (const protocolVersion of ["2025-03-26", "2025-06-18", "2025-11-25"]) {
+describe("older clients", () => {
+  test("every older protocol revision is accepted", async () => {
+    for (const protocolVersion of ["2024-10-07", "2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]) {
       const params = { protocolVersion, capabilities: {}, clientInfo: { name: "test", version: "1" } };
-      expect((await legacy("/mcp/v2", "initialize", params)).result.protocolVersion).toBe(protocolVersion);
+      expect((await legacy("initialize", params)).result.protocolVersion).toBe(protocolVersion);
     }
   });
 
-  test("each endpoint sends clients to its own OAuth resource", async () => {
-    const metadata = `${PUBLIC_URL}/.well-known/oauth-protected-resource`;
-    for (const [path, url] of [["/mcp", metadata], ["/mcp/v2", `${metadata}/mcp/v2`]] as const) {
-      for (const Authorization of ["", "Bearer bad"]) {
-        const res = await post(path, "tools/list", {}, { Authorization });
-        expect(res.status).toBe(401);
-        expect(res.headers.get("www-authenticate")).toStartWith(`Bearer resource_metadata="${url}"`);
-      }
-      const { resource } = (await (await fetch(url.replace(PUBLIC_URL, base))).json()) as { resource: string };
-      expect(resource).toBe(PUBLIC_URL + path);
+  test("a client built on SDK v1 connects, lists tools and calls one", async () => {
+    const client = new Client({ name: "test", version: "1" });
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`${base}/mcp`), {
+        requestInit: { headers: { Authorization: "Bearer ak_old" } },
+      })
+    );
+    expect((await client.listTools()).tools.length).toBeGreaterThan(0);
+    const result: any = await client.callTool({ name: "get_deck", arguments: { id: "1" } });
+    expect(JSON.parse(result.content[0].text).name).toBe("deck of ak_old");
+    await client.close();
+  });
+
+  test("requests without a version header, or with a stale session id, are served", async () => {
+    for (const headers of [{}, { "Mcp-Session-Id": "gone" }] as Record<string, string>[]) {
+      expect((await rpc(await post("tools/list", {}, headers))).result.tools.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("endpoint", () => {
+  test("clients without a valid credential are sent to the OAuth metadata", async () => {
+    const url = `${PUBLIC_URL}/.well-known/oauth-protected-resource`;
+    for (const Authorization of ["", "Bearer bad"]) {
+      const res = await post("tools/list", {}, { Authorization });
+      expect(res.status).toBe(401);
+      expect(res.headers.get("www-authenticate")).toStartWith(`Bearer resource_metadata="${url}"`);
+    }
+    const { resource } = (await (await fetch(url.replace(PUBLIC_URL, base))).json()) as { resource: string };
+    expect(resource).toBe(`${PUBLIC_URL}/mcp`);
   });
 
   test("GET is refused, as there are no sessions", async () => {
-    for (const path of ["/mcp", "/mcp/v2"]) {
-      expect((await fetch(base + path, { headers: { Authorization: "Bearer ak_test" } })).status).toBe(405);
-    }
+    expect((await fetch(`${base}/mcp`, { headers: { Authorization: "Bearer ak_test" } })).status).toBe(405);
   });
 });
