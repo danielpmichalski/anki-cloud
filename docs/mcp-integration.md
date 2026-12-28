@@ -70,25 +70,20 @@ MCP_TRANSPORT=http API_URL=http://localhost:3000 bun run mcp/src/index.ts
 Every request is validated against the REST API (`GET /v1/whoami`) first, so a wrong, revoked or expired credential
 gets a real `401` rather than a tool error.
 
-### `/mcp/v2`: skills included
+### Skills included
 
-The server has two endpoints with the same tools and the same authentication:
+`/mcp` speaks protocol `2026-07-28` and the older revisions, so older clients keep working. It publishes every folder in
+`skills/` through the MCP Skills extension (`io.modelcontextprotocol/skills`), so clients that support it, such as
+Claude and Claude Code, get the skills with no separate install. The client may ask you to approve a skill before it
+loads, and again after a release that changes it. After you add the connector, the skills can take up to a day to appear
+in Claude. On Team and Enterprise plans, the organization must turn skills on. Clients without skills support get the
+tools only, and so does the local stdio mode.
 
-| Endpoint  | MCP SDK | Protocol                                   | Skills |
-|-----------|---------|--------------------------------------------|--------|
-| `/mcp`    | v1      | revisions before `2026-07-28`              | no     |
-| `/mcp/v2` | v2      | `2026-07-28`, and older clients still work | yes    |
-
-`/mcp/v2` publishes every folder in `skills/` through the MCP Skills extension (`io.modelcontextprotocol/skills`), so
-clients that support it, such as Claude and Claude Code, get the skills with no separate install. The client may ask you
-to approve a skill before it loads, and again after a release that changes it. After you add the connector, the skills
-can take up to a day to appear in Claude. On Team and Enterprise plans, the organization must turn skills on.
+If you installed `anki-review` or `anki-flashcard-creation` by hand earlier, remove that copy: it has the same name and
+doesn't update.
 
 The skills are read from the repository when the server starts and are the same for every user. They only instruct the
 model to use this server's own tools; keep it that way when you add one. Packaged `.skill` files are not served.
-
-While `/mcp/v2` is on trial, its skills are served with an `-mcp-v2` suffix (`anki-review-mcp-v2`,
-`anki-flashcard-creation-mcp-v2`), so you can tell them apart from copies you installed by hand.
 
 ### OAuth 2.1 (Claude custom connectors)
 
@@ -106,9 +101,8 @@ Flow: the client gets `401` with `WWW-Authenticate: Bearer resource_metadata=...
 `/.well-known/oauth-authorization-server` from the issuer, registers itself (RFC 7591), and runs authorization code
 with PKCE. Users sign in through the normal web login. Access tokens last 1 hour and refresh tokens 30 days. The
 issuer's `/.well-known/oauth-authorization-server` must be reachable at the origin root. `ak_` keys keep working.
-`/mcp/v2` is its own OAuth resource, described at `/.well-known/oauth-protected-resource/mcp/v2`.
 
-Add it in Claude: Settings → Connectors → Add custom connector → `https://mcp.example.com/mcp/v2` (or `/mcp`, without skills).
+Add it in Claude: Settings → Connectors → Add custom connector → `https://mcp.example.com/mcp`.
 
 ---
 
@@ -393,7 +387,7 @@ REST equivalents: `GET /v1/review/next`, `GET /v1/review/counts`, `POST /v1/revi
 question (so you can't answer from visual memory), compares your answer with the card, proposes a
 grade, and records it only after you press **1** (Again), **2** (Hard), **3** (Good) or **4** (Easy).
 
-With the `/mcp/v2` endpoint there is nothing to install (see [above](#mcpv2-skills-included)). For other setups, upload
+With a remote connector there is nothing to install (see [above](#skills-included)). For other setups, upload
 `skills/anki-review/SKILL.md` (or `skills/anki-review/anki-review.skill`) in Claude Desktop under
 **Settings → Capabilities → Skills**, then say _"Quiz me on my Rust deck"_.
 

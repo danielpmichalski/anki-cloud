@@ -9,30 +9,14 @@ import { nodeSkillFiles } from "@modelcontextprotocol/server/ext/skills/node";
 const IMAGE_DIR = `${import.meta.dir}/../skills`;
 const SKILLS_DIR = existsSync(IMAGE_DIR) ? IMAGE_DIR : `${import.meta.dir}/../../skills`;
 
-// While /mcp/v2 is on trial, its skills carry a suffix so they can't be confused with installed copies.
-// Drop it, and the renaming below, when v2 moves to /mcp.
-export const TRIAL_SUFFIX = "-mcp-v2";
-
-const toSource = (path: string) => path.replace(new RegExp(`^([^/]+)${TRIAL_SUFFIX}(?=/|$)`), "$1");
-
-function renameSkill(skillMd: Uint8Array): Uint8Array {
-  const text = new TextDecoder().decode(skillMd);
-  return new TextEncoder().encode(text.replace(/^(name: *)(\S+)$/m, `$1$2${TRIAL_SUFFIX}`));
-}
-
 /** Loads every skill in skills/. Packaged .skill archives and dotfiles are for people, not for MCP clients. */
 export function loadSkills(options?: SkillCatalogOptions): Promise<SkillCatalog> {
   const files = nodeSkillFiles(SKILLS_DIR);
   return SkillsExtension.load(
     {
       list: async (dir) =>
-        (await files.list(toSource(dir)))
-          .filter(({ name }) => !name.endsWith(".skill") && !name.startsWith("."))
-          .map((entry) => (dir === "" ? { ...entry, name: entry.name + TRIAL_SUFFIX } : entry)),
-      read: async (path) => {
-        const content = await files.read(toSource(path));
-        return /^[^/]+\/SKILL\.md$/.test(path) ? renameSkill(content) : content;
-      },
+        (await files.list(dir)).filter(({ name }) => !name.endsWith(".skill") && !name.startsWith(".")),
+      read: (path) => files.read(path),
     },
     // The skills are public and only change with a release.
     { cacheHint: { ttlMs: 5 * 60_000, cacheScope: "public" }, ...options }
